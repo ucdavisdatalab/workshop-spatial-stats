@@ -12,9 +12,9 @@ But our data doesn't surround and penetrate us; it doesn't flow through everythi
 
 Here I've prepared a couple of graphics to try to connect spatial statistics to an intuition about spatial data. The reason that we always use the normal distribution for a spatial field is because it is the foremost among VERY few distributions that have a multivariate form.
 
-![rongelap-illustration](img/sample-points.png)
+![rongelap-illustration](/images/sample-points.png)
 
-![rongelap-illustration](img/field-properties.png)
+![rongelap-illustration](/images/field-properties.png)
 
 ```{r exponential-covariance}
 # set range parameter
