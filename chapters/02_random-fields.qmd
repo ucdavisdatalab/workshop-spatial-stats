@@ -15,9 +15,9 @@ But our data doesn't surround and penetrate us; it doesn't flow through everythi
 
 Here I've prepared a couple of graphics to try to connect spatial statistics to an intuition about spatial data. The reason that we always use the normal distribution for a spatial field is because it is the foremost among VERY few distributions that have a multivariate form.
 
-![rongelap-illustration](/images/sample-points.png)
+![](/images/sample-points.png){fig-alt="Map of the 157 sample points along the long, narrow outline of Rongelap Island. Arrows mark the distance between two far-apart points (z2 and z37) and between two nearby points (z141 and z135)."}
 
-![rongelap-illustration](/images/field-properties.png)
+![](/images/field-properties.png){fig-alt="The same Rongelap sample points, overlaid with the model: the 157 measurements z1 to z157 follow a multivariate normal distribution with a 157 by 157 covariance matrix, where the covariance of two points is sigma squared times exp of minus their distance over rho."}
 
 ```{r}
 #| label: exponential-covariance
