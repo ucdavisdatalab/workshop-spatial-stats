@@ -48,14 +48,14 @@ ggplot(nc_cty) +
 ```
 
 ## Neighbor weighting
-While geostatistical covariance is based on the distance from points, we can't calcuate those distances for areal data because there is no unique distance between areas. For example, how far you are from Sacramento county depends on where in Yolo county you stand. So for areal data, the covariance is based on whether areas share a border. This has the added benefit of making for much faster calculations (because most areas do not touch each other). Here we'll create a neighborhood for the North Carolina counties:
+While geostatistical covariance is based on the distance from points, we can't calculate those distances for areal data because there is no unique distance between areas. For example, how far you are from Sacramento county depends on where in Yolo county you stand. So for areal data, the covariance is based on whether areas share a border. This has the added benefit of making for much faster calculations (because most areas do not touch each other). Here we'll create a neighborhood for the North Carolina counties:
 
 ```{r}
 #| label: nc-neighborhood
 # make the neighborhood
 nc_nb = poly2nb( nc_cty, queen=TRUE, row.names=nc_cty$NAME )
 
-# plot the neighborhod
+# plot the neighborhood
 plot( st_geometry(nc_cty) )
 plot( nc_nb, coords = st_centroid( st_geometry(nc_cty), of_largest_polygon ),
       add = TRUE, col="blue")

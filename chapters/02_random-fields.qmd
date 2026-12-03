@@ -40,7 +40,7 @@ To illustrate observations from a random field, let's do a bit of simulation. I'
 
 ```{r}
 #| label: simulate-exponential-field
-# simulate six realizations with an exponential model
+# simulate four realizations with an exponential model
 model <- RMexp()
 x <- seq(0, 10, 0.1)
 z <- RFsimulate(model, x, x, n=4)
