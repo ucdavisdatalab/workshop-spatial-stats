@@ -18,7 +18,6 @@ To illustrate some basics of areal data, we'll use data on the rate of sudden in
 #| label: import-nc-data
 #| results: hide
 #| message: false
-#| warning: false
 # import the north carolina county shapefiles
 cty = counties()
 nc_cty = cty[ cty$STATEFP == "37", ]
