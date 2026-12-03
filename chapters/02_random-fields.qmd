@@ -2,7 +2,10 @@
 
 > "[The Force] surrounds and penetrates us. It binds the galaxy together." - Obi-Wan Kenobi
 
-```{r import-packages, message=FALSE, results='hide'}
+```{r}
+#| label: import-packages
+#| message: false
+#| results: hide
 library( "RandomFields" )
 ```
 
@@ -16,7 +19,8 @@ Here I've prepared a couple of graphics to try to connect spatial statistics to 
 
 ![rongelap-illustration](/images/field-properties.png)
 
-```{r exponential-covariance}
+```{r}
+#| label: exponential-covariance
 # set range parameter
 range = 2
 
@@ -34,7 +38,8 @@ plot( tt, 1 - cov_fun + nugget, type='l', bty='n',
 
 To illustrate observations from a random field, let's do a bit of simulation. I'll use the `RandomFields` package, so you'll need to install that. The `RMexp()` function uses the exponential covariance function. I'm creating four independent realizations of data so that you can see what the variability looks like.
 
-```{r simulate-exponential-field}
+```{r}
+#| label: simulate-exponential-field
 # simulate six realizations with an exponential model
 model <- RMexp()
 x <- seq(0, 10, 0.1)
@@ -46,7 +51,8 @@ plot( z )
 
 Out of curiosity, let's see how those would look if we used another covariance function. Here I'm using cubic covariance, which is important only insofar as you can see that any effect on the data isn't obvious.
 
-```{r simulate-cubic-field}
+```{r}
+#| label: simulate-cubic-field
 # The effect of the covariance model is typically not obvious:
 model <- RMcubic()
 z <- RFsimulate(model, x, x, n=4)

@@ -1,6 +1,9 @@
 # Point processes
 
-```{r point-pattern-packages, message=FALSE, results='hide'}
+```{r}
+#| label: point-pattern-packages
+#| message: false
+#| results: hide
 library( "spatstat" )
 library( "sf" )
 library( "tigris" )
@@ -12,7 +15,10 @@ library( "ggplot2" )
 ## Import and plot valley oak locations
 To introduce point patterns, I will use data from iNaturalist on the locations of valley oaks in Sacramento County. First, we will import the data and the Sac county shapefile.
 
-```{r import-oaks, message=FALSE, results='hide'}
+```{r}
+#| label: import-oaks
+#| message: false
+#| results: hide
 oak = read_csv( url("https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/oak.csv") )
 
 # convert oak to an sf object
@@ -24,7 +30,10 @@ oak = st_transform( oak, crs = "epsg:6414" )
 
 Now, let's plot the points.
 
-```{r plot-oaks, message=FALSE, results='hide'}
+```{r}
+#| label: plot-oaks
+#| message: false
+#| results: hide
 # load sac county shape
 cty = counties()
 saccty = filter( cty, NAME == "Sacramento" )
@@ -40,7 +49,8 @@ The Poisson point process is a very simple point process that assumes that if yo
 Based on the clustering of valley oaks (mostly around the American River), it looks like the number of trees would depend on the location of the square, not just its size. That would imply that this is not a simple Poisson point process. Let's back up that eye test by looking at Ripley's K function - a measure of how clustered or dispersed the points are. Either clustering or disepersion would be a violation of the Poisson assumptions. Begin by converting the point locations into a `ppp` object (`spatstat` package).
 
 
-```{r make-ppp}
+```{r}
+#| label: make-ppp
 # get the locations of the oaks and the bounds of the county
 oak_locs = st_coordinates( oak )
 
@@ -51,7 +61,8 @@ oak_pts = ppp( oak_locs[, 1], oak_locs[, 2], window = as.owin( saccty ) )
 ## Ripley's K
 Now calculate the Ripley's K function, and just for fun I'll include an estimated density showing hotspots (this density estimate is over-simple but still suggestive.)
 
-```{r plot-ppp, cache=TRUE}
+```{r}
+#| label: plot-ppp
 # plot the point pattern:
 plot( oak_pts )
 
