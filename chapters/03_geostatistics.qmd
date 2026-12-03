@@ -17,7 +17,7 @@ rongelap = read_csv( url("https://raw.githubusercontent.com/ucdavisdatalab/works
 rongelap = st_as_sf( rongelap, coords = c('x', 'y') )
 
 # load the outline of the island
-load( url("https://github.com/ucdavisdatalab/workshop-spatial-stats/blob/master/data/rongelap-outline.rdata?raw=true") )
+load( url("https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/rongelap-outline.rdata") )
 ```
 
 Let's check the histogram, which suggests that a log transformation will help stabilize the variance. Then plot the data over the shape of Rongelap (you've seen this already).
