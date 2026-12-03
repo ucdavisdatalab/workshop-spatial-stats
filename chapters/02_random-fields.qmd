@@ -43,10 +43,11 @@ To illustrate observations from a random field, let's do a bit of simulation. I'
 # simulate four realizations with an exponential model
 model <- RMexp()
 x <- seq(0, 10, 0.1)
-z <- RFsimulate(model, x, x, n=4)
+z <- RFsimulate(model, x, x, n=4, spConform=FALSE)
 
 # plot the simulations
-plot( z )
+par( mfrow=c(2, 2), mar=c(2, 2, 2, 1) )
+for (i in 1:4) image( x, x, z[, , i], main=paste("realization", i) )
 ```
 
 Out of curiosity, let's see how those would look if we used another covariance function. Here I'm using cubic covariance, which is important only insofar as you can see that any effect on the data isn't obvious.
@@ -55,8 +56,9 @@ Out of curiosity, let's see how those would look if we used another covariance f
 #| label: simulate-cubic-field
 # The effect of the covariance model is typically not obvious:
 model <- RMcubic()
-z <- RFsimulate(model, x, x, n=4)
-plot( z )
+z <- RFsimulate(model, x, x, n=4, spConform=FALSE)
+par( mfrow=c(2, 2), mar=c(2, 2, 2, 1) )
+for (i in 1:4) image( x, x, z[, , i], main=paste("realization", i) )
 ```
 
 The fact that the proper covariance function is seldom obvious means that the ultimate choice often seems fairly arbitrary. This contributes to why spatial statistics is so balkanized, with dozens of very closely related methods that use incompatible language and software.
