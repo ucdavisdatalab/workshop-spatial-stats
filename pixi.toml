@@ -1,0 +1,46 @@
+[workspace]
+authors = [
+  "Wesley Brooks <wbrooks@ucdavis.edu>"
+]
+name = "workshop-spatial-stats"
+description = "Reader for the Introduction to Spatial Statistics in R workshop."
+version = "2026.fall.0"  # <year>.<quarter>.<revision #>
+
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+
+[tasks]
+build = { cmd = "quarto render", description = "Build the reader." }
+preview = { cmd = "quarto preview", description = "Preview the reader in a web browser while you edit." }
+publish = { cmd = "ghp-import --no-jekyll --no-history --push _build", description = "Publish the reader to the `gh-pages` branch on GitHub." }
+clean = { cmd = "rm -rf _build/", description = "Remove the build directory." }
+rebuild = { depends-on = ["clean", "build"], description = "Remove the build directory and build the reader." }
+
+
+[dependencies]
+quarto = ">=1.8.27,<2"
+ghp-import = ">=2.1.0,<3"
+# RandomFields (used in the Random Fields chapter) was removed from CRAN, and
+# conda-forge only has builds for R 4.3, so this reader stays on R 4.3.
+r = ">=4.3,<4.4"
+r-knitr = ">=1.50,<2"
+r-rmarkdown = ">=2.29,<3"
+r-gstat = ">=2.1_4,<3"
+r-stars = ">=0.6_8,<0.7"
+r-readr = ">=2.1.5,<3"
+r-ggplot2 = ">=3.5.2,<4"
+r-spdep = ">=1.3_11,<2"
+r-tigris = ">=2.2.1,<3"
+r-sf = ">=1.0_20,<2"
+r-spatstat = ">=3.4_0,<4"
+r-dplyr = ">=1.1.4,<2"
+r-randomfields = ">=3.3.14,<4"
+
+
+[activation.env]
+# Make sure R only searches for packages within the Pixi environment.
+PIXI_R_LIBS = "$CONDA_PREFIX/lib/R/library"
+R_LIBS = "$PIXI_R_LIBS"
+R_LIBS_USER = "$PIXI_R_LIBS"
+QUARTO_R = "$CONDA_PREFIX/bin/R"
