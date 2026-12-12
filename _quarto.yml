@@ -14,7 +14,7 @@ book:
   description: "Reader for the Introduction to Spatial Statistics in R workshop."
   repo-url: "https://github.com/ucdavisdatalab/workshop-spatial-stats"
   site-url: "https://ucdavisdatalab.github.io/workshop-spatial-stats"
-  repo-branch: master
+  repo-branch: main
   chapters:
     - "index.qmd"
     - "chapters/01_spatial-data.qmd"
