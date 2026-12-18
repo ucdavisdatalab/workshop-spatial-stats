@@ -1,0 +1,122 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Introduction to Spatial Statistics in R",
+    "section": "",
+    "text": "Overview\nThe key insight about spatial statistics is that measurements from nearby locations are more alike than measurements from distant locations.\nSpatial statistics is a vast subfield with relatively few practitioners. So there has been less development of uniform naming and practices, which can result in a wild-west atmosphere. Let’s take a look at the CRAN “Spatial” task view, which will give us a sense of the confusion that reigns in this subject: https://CRAN.R-project.org/view=Spatial.\nOne workshop cannot possibly teach you how to “do” spatial statistics, so the goal here today is to learn the basics and help to limit the information overload that might come from just cracking open the fire hose. When it comes to analyzing spatial data in R, you will hopefully learn where to look first and what R packages to reach for.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "chapters/01_spatial-data.html",
+    "href": "chapters/01_spatial-data.html",
+    "title": "1  Spatial data",
+    "section": "",
+    "text": "There are three basic kinds of spatial data that I’ll try to introduce today:\n\nGeostatistical data: measurements of a continuous phenomenon, which is observed at some set of points. Rongelap Island radioactivity. gstat package.\nAreal data: each observation corresponds to an area, like a county or a raster cell.\nPoint data: arises from watching an area to see where and how often some event will occur.\n\nGeostatistical and areal data are more closely related to each other than point data because both of them deal with values that you go to a particular place and measure.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Spatial data</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/02_random-fields.html",
+    "href": "chapters/02_random-fields.html",
+    "title": "2  Random fields",
+    "section": "",
+    "text": "“[The Force] surrounds and penetrates us. It binds the galaxy together.” - Obi-Wan Kenobi\n\n\nlibrary( \"RandomFields\" )\n\nA random field is like The Force - it is everywhere without being seen. Air particulate concentration, ground water level, soil lead concentration - you may be aware that these phenomena are everywhere. Sociological phenomena like public sentiment or land value may also be thought of as an ether or field that flows everywhere.\nBut our data doesn’t surround and penetrate us; it doesn’t flow through everything. Data, the observations that we actually have to work from, are quite sparse measurements of the underlying field. So our task in spatial data analysis (what makes it different from other kinds of data analysis) is generally to estimate parameters of a random field.\nHere I’ve prepared a couple of graphics to try to connect spatial statistics to an intuition about spatial data. The reason that we always use the normal distribution for a spatial field is because it is the foremost among VERY few distributions that have a multivariate form.\n\n\n\n# set range parameter\nrange = 2\n\n# make a plot of the exponential correlation\ntt = seq(0, 10, length.out=300)\ncov_fun = exp( -tt / range)\nplot( tt, cov_fun, type='l', bty='n', xlab=\"distance\", ylab='correlation')\n\n\n\n\n\n\n\n# same plot, but as a variogram\nnugget = 0.2\nplot( tt, 1 - cov_fun + nugget, type='l', bty='n',\n      ylim = c(0, 1.3), xlab=\"distance\", ylab='semivariance')\n\n\n\n\n\n\n\n\nTo illustrate observations from a random field, let’s do a bit of simulation. I’ll use the RandomFields package, so you’ll need to install that. The RMexp() function uses the exponential covariance function. I’m creating four independent realizations of data so that you can see what the variability looks like.\n\n# simulate four realizations with an exponential model\nmodel &lt;- RMexp()\nx &lt;- seq(0, 10, 0.1)\nz &lt;- RFsimulate(model, x, x, n=4, spConform=FALSE)\n\n....\n\n# plot the simulations\npar( mfrow=c(2, 2), mar=c(2, 2, 2, 1) )\nfor (i in 1:4) image( x, x, z[, , i], main=paste(\"realization\", i) )\n\n\n\n\n\n\n\n\nOut of curiosity, let’s see how those would look if we used another covariance function. Here I’m using cubic covariance, which is important only insofar as you can see that any effect on the data isn’t obvious.\n\n# The effect of the covariance model is typically not obvious:\nmodel &lt;- RMcubic()\nz &lt;- RFsimulate(model, x, x, n=4, spConform=FALSE)\n\n....\n\npar( mfrow=c(2, 2), mar=c(2, 2, 2, 1) )\nfor (i in 1:4) image( x, x, z[, , i], main=paste(\"realization\", i) )\n\n\n\n\n\n\n\n\nThe fact that the proper covariance function is seldom obvious means that the ultimate choice often seems fairly arbitrary. This contributes to why spatial statistics is so balkanized, with dozens of very closely related methods that use incompatible language and software.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Random fields</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03_geostatistics.html",
+    "href": "chapters/03_geostatistics.html",
+    "title": "3  Geostatistics",
+    "section": "",
+    "text": "3.1 Example: Rongelap radiation\nTo illustrate basic concepts of geostatistics, I will use measurements of gamma rays on Rongelap atoll, which was irradiated by fallout in 1954 due to the Castle Bravo nuclear test at Bikini atoll, which was three times as powerful as planned. Let’s load the data.\n# load the point data\nrongelap = read_csv( url(\"https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/rongelap.csv\") )\nrongelap = st_as_sf( rongelap, coords = c('x', 'y') )\n\n# load the outline of the island\nload( url(\"https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/rongelap-outline.rdata\") )\nLet’s check the histogram, which suggests that a log transformation will help stabilize the variance. Then plot the data over the shape of Rongelap (you’ve seen this already).\n# check the histogram to see about a log transform\nwith( rongelap, hist(val) )\n\n\n\n\n\n\n\nwith( rongelap, hist( log(val) ))\n\n\n\n\n\n\n\n# plot the data on a two-way gradient to exaggerate differences\nggplot(rongelap_shp) +\n  geom_sf() +\n  geom_sf(data=rongelap, mapping=aes(color=log(val))) +\n  scale_color_gradient2(limits=c(4, 10), midpoint=7.5, low=\"blue\", high=\"red\")",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Geostatistics</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03_geostatistics.html#example-rongelap-radiation",
+    "href": "chapters/03_geostatistics.html#example-rongelap-radiation",
+    "title": "3  Geostatistics",
+    "section": "",
+    "text": "3.1.1 Kriging\nThe fundamental method of geostatistical analysis is kriging (named for a South African mining engineer who invented it). To do kriging, we predict the gamma rays at unobserved locations based on a model of the field’s mean and variance functions. To begin with, I’ll assume the mean is constant and the variance function is exponential (which is the model we saw before).\nThe predictions are made at held-out locations so that we can compare them to the actual, observed values.\n\n# hold out some observations from the rongelap data set\nindx = sample( 1:nrow(rongelap), 30 )\nr2 = rongelap[ -indx, ]\nr3 = rongelap[ indx, ]\n\n# make a kriging model\nrongelap_fit = krige(log(val) ~ 1, r2, r3, model=vgm(0.5, \"Exp\", 500, 0.05))\n\n[using ordinary kriging]\n\n# plot the result\nggplot(rongelap_shp) +\n  geom_sf() +\n  geom_sf(data=rongelap_fit, mapping=aes(color=var1.pred)) +\n  scale_color_gradient2(limits=c(4, 10), midpoint=7.5, low=\"blue\", high=\"red\")\n\n\n\n\n\n\n\n# compare the fitted to the actual\nplot( rongelap_fit$var1.pred, log(r3$val), bty='n' )\nabline(0, 1)",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Geostatistics</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/03_geostatistics.html#example-meuse-river-zinc-pollution",
+    "href": "chapters/03_geostatistics.html#example-meuse-river-zinc-pollution",
+    "title": "3  Geostatistics",
+    "section": "3.2 Example: Meuse River zinc pollution",
+    "text": "3.2 Example: Meuse River zinc pollution\nOK, now another geostatistical data set. This time, the data are measurements of pollution in digs within a bend of the Meuse River in northern France. We will focus on zinc pollution. First thing is to load and transform the data:\n\n# load the meuse data\nmeuse = read_csv( url(\"https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/meuse.csv\") )\nmeuse = st_as_sf( meuse, coords=c( 'x', 'y') )\n\n# look at the zinc concentration for a possible log transform\nwith( meuse, hist(zinc) )\n\n\n\n\n\n\n\nwith( meuse, hist( log(zinc) ))\n\n\n\n\n\n\n\n\nNow let’s plot the zinc concentration. It looks like the most intense pollution is along the river itself.\n\n# bubble plot of the Meuse River zinc data\nggplot(meuse) + geom_sf( mapping = aes(size=zinc), color=\"green\", alpha=0.6)\n\n\n\n\n\n\n\n\n\n3.2.1 Kriging the Meuse data\nOnce again, we will use kriging to predict the zinc pollution in locations where no soil samples were taken. Recall that kriging estimates the random field via the mean and covariance functions. This time, rather than providing a pre-specified covariance function, I am going to estimate it. And I will estimate the mean as not constant, but as a function of distance from the river.\n\n# make a variogram of the meuse data\nvario = variogram( log(zinc) ~ sqrt(dist), data=meuse )\nvario_fit = fit.variogram( vario, model = vgm(1, \"Exp\", 900, 1))\n\n# show the fitted variogram and its parameters:\nvario_fit\n\n  model      psill    range\n1   Nug 0.05712112   0.0000\n2   Exp 0.17641525 340.3105\n\nplot( vario, vario_fit )\n\n\n\n\n\n\n\n\nThat’s our estimated covariance function. Now let’s make predictions at the locations specified in meuse.grid and plot them.\n\n# load the prediction locations\nmeuse.grid = read_csv( url(\"https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/meuse.grid.csv\") )\nmeuse.grid = st_as_sf( meuse.grid, coords = c('x', 'y') )\n\n# regression kriging for the log zinc concentration:\nmeuse_fit = krige( log(zinc) ~ sqrt(dist), meuse, meuse.grid, model=vario_fit)\nggplot( meuse_fit ) +\n  geom_sf( mapping = aes( color=var1.pred )) +\n  scale_color_gradient(low=grey(0.7), high=\"red\") +\n  theme_bw()\n\n\n\n\n\n\n\n# plot the uncertainty of the kriging estimator\nggplot( meuse_fit ) +\n  geom_sf( mapping = aes( color=var1.var )) +\n  scale_color_gradient(low=grey(0.7), high=\"red\") +\n  geom_sf(data=meuse) +\n  theme_bw()\n\n\n\n\n\n\n\n\nNote that the estimated concentration is greatest near the river, and the uncertainty of the predictions grows as you get farther away from measured data.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Geostatistics</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04_areal-data.html",
+    "href": "chapters/04_areal-data.html",
+    "title": "4  Areal data",
+    "section": "",
+    "text": "4.1 Example: North Carolina SIDS\nTo illustrate some basics of areal data, we’ll use data on the rate of sudden infant death in 1979 North Carolina. Here we import the data and the shapes of the counties.\n# import the north carolina county shapefiles\ncty = counties()\nnc_cty = cty[ cty$STATEFP == \"37\", ]\nnc_cty = st_simplify( nc_cty, dTolerance=0.01 )\n\n# import the north carolina SIDS data\nnc_sids = read_csv( url(\"https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/nc_sids.csv\") )\nnc_sids = st_as_sf( nc_sids, coords = c(\"lon\", \"lat\"), crs = \"epsg:4269\" )\nMatch the data to the shapes and plot the rate of SIDS:\n# join the shapes and data\nindx = match( nc_cty$NAME, nc_sids$name )\nnc_cty = cbind( nc_cty, nc_sids[indx, ] )\n\n# calculate rate of SIDS in 1979\nnc_cty = within(nc_cty, sids_rate &lt;- SID79 / BIR79)\n\n# plot the data\nggplot(nc_cty) +\n  geom_sf(mapping = aes(fill=sids_rate)) +\n  scale_fill_gradient( low=grey(0.5), high='red' ) +\n  theme_bw()",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Areal data</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04_areal-data.html#neighbor-weighting",
+    "href": "chapters/04_areal-data.html#neighbor-weighting",
+    "title": "4  Areal data",
+    "section": "4.2 Neighbor weighting",
+    "text": "4.2 Neighbor weighting\nWhile geostatistical covariance is based on the distance from points, we can’t calculate those distances for areal data because there is no unique distance between areas. For example, how far you are from Sacramento county depends on where in Yolo county you stand. So for areal data, the covariance is based on whether areas share a border. This has the added benefit of making for much faster calculations (because most areas do not touch each other). Here we’ll create a neighborhood for the North Carolina counties:\n\n# make the neighborhood\nnc_nb = poly2nb( nc_cty, queen=TRUE, row.names=nc_cty$NAME )\n\n# plot the neighborhood\nplot( st_geometry(nc_cty) )\nplot( nc_nb, coords = st_centroid( st_geometry(nc_cty), of_largest_polygon ),\n      add = TRUE, col=\"blue\")",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Areal data</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/04_areal-data.html#morans-i",
+    "href": "chapters/04_areal-data.html#morans-i",
+    "title": "4  Areal data",
+    "section": "4.3 Moran’s I",
+    "text": "4.3 Moran’s I\nThe basic test for the presence of autocorrelation between neighbors is called Moran’s I and it is in the spdep package.\n\n# calculate neighbor weights (type W)\nW = nb2listw(nc_nb)\nmoran.test( nc_cty$sids_rate, W )\n\n\n    Moran I test under randomisation\n\ndata:  nc_cty$sids_rate  \nweights: W    \n\nMoran I statistic standard deviate = 2.0818, p-value = 0.01868\nalternative hypothesis: greater\nsample estimates:\nMoran I statistic       Expectation          Variance \n      0.119477318      -0.010101010       0.003874412 \n\n\nHere, the result of moran.test is a p-value of 0.06, so the SIDS data are consistent with the absence of a spatial trend. When Moran’s I is positive the data appear clustered, and when I is negative, the data appear dispersed.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Areal data</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05_point-patterns.html",
+    "href": "chapters/05_point-patterns.html",
+    "title": "5  Point processes",
+    "section": "",
+    "text": "5.1 Import and plot valley oak locations\nTo introduce point patterns, I will use data from iNaturalist on the locations of valley oaks in Sacramento County. First, we will import the data and the Sac county shapefile.\noak = read_csv( url(\"https://raw.githubusercontent.com/ucdavisdatalab/workshop-spatial-stats/master/data/oak.csv\") )\n\n# convert oak to an sf object\noak = st_as_sf( oak, coords = c(\"longitude\", \"latitude\" ), crs = \"epsg:4326\" )\n\n# project oaks to California Albers\noak = st_transform( oak, crs = \"epsg:6414\" )\nNow, let’s plot the points.\n# load sac county shape\ncty = counties()\nsaccty = filter( cty, NAME == \"Sacramento\" )\nsaccty = st_transform( saccty, crs = \"epsg:6414\" )\n\n# plot the oak locations in Sac county\nggplot(saccty) + geom_sf() + geom_sf(data=oak) + theme_bw()",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Point processes</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05_point-patterns.html#poisson-point-process",
+    "href": "chapters/05_point-patterns.html#poisson-point-process",
+    "title": "5  Point processes",
+    "section": "5.2 Poisson point process",
+    "text": "5.2 Poisson point process\nThe Poisson point process is a very simple point process that assumes that if you draw any square on the region, then the number of points inside the square should follow a Poisson distribution, with the expected number of points only depending on the area of the square.\nBased on the clustering of valley oaks (mostly around the American River), it looks like the number of trees would depend on the location of the square, not just its size. That would imply that this is not a simple Poisson point process. Let’s back up that eye test by looking at Ripley’s K function - a measure of how clustered or dispersed the points are. Either clustering or dispersion would be a violation of the Poisson assumptions. Begin by converting the point locations into a ppp object (spatstat package).\n\n# get the locations of the oaks and the bounds of the county\noak_locs = st_coordinates( oak )\n\n# turn the oak locations into a Poisson point pattern:\noak_pts = ppp( oak_locs[, 1], oak_locs[, 2], window = as.owin( saccty ) )\n\nWarning: data contain duplicated points",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Point processes</span>"
+    ]
+  },
+  {
+    "objectID": "chapters/05_point-patterns.html#ripleys-k",
+    "href": "chapters/05_point-patterns.html#ripleys-k",
+    "title": "5  Point processes",
+    "section": "5.3 Ripley’s K",
+    "text": "5.3 Ripley’s K\nNow calculate the Ripley’s K function, and just for fun I’ll include an estimated density showing hotspots (this density estimate is over-simple but still suggestive.)\n\n# plot the point pattern:\nplot( oak_pts )\n\n\n\n\n\n\n\n# check whether the points follow a Poisson distribution (no)\nplot( Kest( oak_pts ) )\n\n\n\n\n\n\n\nplot( envelope( oak_pts, Kest))\n\nGenerating 99 simulations of CSR  ...\n1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,\n21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,\n41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60,\n61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,\n81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, \n99.\n\nDone.\n\n\n\n\n\n\n\n\n# plot the estimated isotropic density:\nplot( density( oak_pts ) )\n\n\n\n\n\n\n\n\nThe observed K-function lies entirely above the plausible envelope that would imply a simple Poisson point process. Above the theoretical K means the points are clustered (below would mean dispersed).",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Point processes</span>"
+    ]
+  }
+]

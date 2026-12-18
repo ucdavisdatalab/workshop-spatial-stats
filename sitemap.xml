@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://ucdavisdatalab.github.io/workshop-spatial-stats/index.html</loc>
+    <lastmod>2026-12-12T01:17:17.465Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ucdavisdatalab.github.io/workshop-spatial-stats/chapters/01_spatial-data.html</loc>
+    <lastmod>2026-12-12T01:17:17.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ucdavisdatalab.github.io/workshop-spatial-stats/chapters/02_random-fields.html</loc>
+    <lastmod>2026-12-12T01:17:17.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ucdavisdatalab.github.io/workshop-spatial-stats/chapters/03_geostatistics.html</loc>
+    <lastmod>2026-12-12T01:17:17.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ucdavisdatalab.github.io/workshop-spatial-stats/chapters/04_areal-data.html</loc>
+    <lastmod>2026-12-12T01:17:17.455Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ucdavisdatalab.github.io/workshop-spatial-stats/chapters/05_point-patterns.html</loc>
+    <lastmod>2026-12-12T01:17:17.455Z</lastmod>
+  </url>
+</urlset>

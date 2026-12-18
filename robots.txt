@@ -1,0 +1,1 @@
+Sitemap: https://ucdavisdatalab.github.io/workshop-spatial-stats/sitemap.xml
