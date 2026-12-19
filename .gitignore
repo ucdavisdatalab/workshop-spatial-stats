@@ -1,39 +1,58 @@
-# History files
-.Rhistory
-.Rapp.history
+# Project-specific
+_build/*
 
-# Session Data files
+# DataLab project directory structure
+# data/* is not ignored here: the chapters load files from data/.
+outputs/*
+
+
+# Data science software files --------------------
+
+# Pixi environments
+.pixi/*
+!.pixi/config.toml
+
+# Python
+__pycache__/
+*.py[cod]
+.python-version
+.ipynb_checkpoints
+
+# R
+*.rds
 .RData
+.Rhistory
 
-# User-specific files
-.Ruserdata
+# Quarto/Bookdown files
+_main.rds
+docs/*.md
+.Rproj.user
+/.quarto/
+**/*.quarto_ipynb
+_freeze/
 
-# Example code in package build process
-*-Ex.R
 
-# Output files from R CMD build
-/*.tar.gz
+# Operating system files --------------------
 
-# Output files from R CMD check
-/*.Rcheck/
+.DS_Store
+.AppleDouble
+.LSOverride
 
-# RStudio files
-.Rproj.user/
+# Thumbnails
+._*
 
-# produced vignettes
-vignettes/*.html
-vignettes/*.pdf
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
 
-# OAuth2 token, see https://github.com/hadley/httr/releases/tag/v0.3
-.httr-oauth
-
-# knitr and R markdown default cache directories
-*_cache/
-/cache/
-
-# Temporary files created by R markdown
-*.utf8.md
-*.knit.md
-
-# R Environment Variables
-.Renviron
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
